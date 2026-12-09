@@ -1472,6 +1472,7 @@
             : [];
           if (uploadYears.includes(activityYear)) withUpdate++;
         }
+        if (Y === currentYear && withUpdate === 0) continue;
         if (total === 0) continue;
         years.push(Y);
         percentages.push(parseFloat(((withUpdate / total) * 100).toFixed(1)));
