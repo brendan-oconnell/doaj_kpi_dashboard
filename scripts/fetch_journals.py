@@ -270,9 +270,9 @@ def get_article_upload_years(issn: Optional[str], created_year: Optional[int]) -
     """Query DOAJ article API once per year to determine which years a journal
     uploaded article metadata to DOAJ, regardless of article publication year.
 
-    For each year from max(ARTICLE_CHART_START_YEAR, created_year) to last full year,
-    issues a pageSize=1 query filtered to articles whose created_date falls in that
-    calendar year. Returns:
+    For each year from max(ARTICLE_CHART_START_YEAR, created_year) through the last
+    full year, issues a pageSize=1 query. Journals created this year also check
+    current-year-to-date. Returns:
       - most_recent_article_date: created_date of the most recently uploaded article found
       - article_upload_years: sorted list of years in which at least one article was uploaded
     """
@@ -284,6 +284,8 @@ def get_article_upload_years(issn: Optional[str], created_year: Optional[int]) -
     current_year = datetime.now(timezone.utc).year
     start = max(ARTICLE_CHART_START_YEAR, created_year) if created_year else ARTICLE_CHART_START_YEAR
     years_to_check = list(range(start, current_year))  # up to, not including, current year
+    if created_year == current_year:
+        years_to_check.append(current_year)
 
     upload_years = []
     most_recent: Optional[str] = None

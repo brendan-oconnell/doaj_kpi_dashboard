@@ -654,7 +654,7 @@
   <div class="charts regional-charts">
     <div class="chart-row">
       <div class="chart-box">
-        <div class="box-header"><span class="icon-chip accent"><svg viewBox="0 0 24 24"><path d="M5 17h14"/><path d="M7 14l3-4 3 3 4-6"/></svg></span>Latin America: Applications per year <span class="tooltip-icon" data-tooltip="Annual DOAJ applications submitted and accepted from Latin American journals, with acceptance rate. Submitted: hardcoded from DOAJ admin search (March 2026). Accepted: derived from the Growth in journals chart.">ⓘ</span></div>
+        <div class="box-header"><span class="icon-chip accent"><svg viewBox="0 0 24 24"><path d="M5 17h14"/><path d="M7 14l3-4 3 3 4-6"/></svg></span>Latin America: Applications per year <span class="tooltip-icon" data-tooltip="Annual DOAJ applications submitted and accepted from Latin American journals, with acceptance rate. Submitted: hardcoded from DOAJ admin search (9 December 2026). Accepted: derived from the Growth in journals chart.">ⓘ</span></div>
         <div class="chart-content" id="chart-latin-america-applications"></div>
       </div>
       <div class="chart-box">
@@ -685,7 +685,7 @@
   <div class="charts regional-charts">
     <div class="chart-row single">
       <div class="chart-box">
-        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg></span>Journals created in a given year that uploaded article metadata in the last calendar year (e.g. 2025) <span class="tooltip-icon" data-tooltip="For each year, the % of DOAJ journals created in that year that uploaded article metadata in the most recent full calendar year.">ⓘ</span></div>
+        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg></span>Journals created in a given year that uploaded article metadata in the last calendar year (e.g. 2025) <span class="tooltip-icon" data-tooltip="For each creation year, shows the percentage of journals that uploaded article metadata in the most recent full calendar year. For the 2026 creation-year cohort, it instead uses 2026 year-to-date uploads.">ⓘ</span></div>
         <div class="chart-content" id="chart-article-metadata"></div>
       </div>
     </div>
@@ -1299,8 +1299,8 @@
       let totalJournals = 0;
       let runningTotal = 0;
       
-      // Build data up to 2025 only (exclude 2026)
-      let maxYearForChart = Math.min(maxYear, 2025);
+      // Include the current year as YTD data.
+      let maxYearForChart = Math.min(maxYear, 2026);
       for (let year = minYear; year <= maxYearForChart; year++) {
         years.push(year);
         const count = yearCounts[year] || 0;
@@ -1396,9 +1396,9 @@
       // For each creation year, count how many journals are currently stale
       // (last_updated > 730 days ago from now).
       const now = new Date();
-      const maxCreationYear = now.getUTCFullYear() - 3;
       const threshold = new Date(now);
-      threshold.setDate(threshold.getDate() - 730);
+      threshold.setUTCDate(threshold.getUTCDate() - 730);
+      const maxCreationYear = threshold.getUTCFullYear();
       const yearData = {};
 
       for (const record of records || []) {
@@ -1436,7 +1436,7 @@
 
     function buildArticleMetadataTimeline(records) {
       // For each journal creation year Y, compute the % of journals created in Y
-      // that uploaded any article metadata to DOAJ in the most recent full calendar year.
+      // that uploaded metadata in the previous full year, or YTD for the current year.
       const currentYear = new Date().getUTCFullYear();
       const lastFullYear = currentYear - 1;
       let minCreatedYear = null;
@@ -1450,16 +1450,17 @@
         if (maxCreatedYear === null || y > maxCreatedYear) maxCreatedYear = y;
       }
 
-      if (minCreatedYear === null) return { years: [], percentages: [], counts: [], totals: [], lastFullYear };
+      if (minCreatedYear === null) return { years: [], percentages: [], counts: [], totals: [], lastFullYear, currentYear };
 
       const years = [];
       const percentages = [];
       const counts = [];
       const totals = [];
 
-      for (let Y = minCreatedYear; Y <= Math.min(maxCreatedYear, lastFullYear); Y++) {
+      for (let Y = minCreatedYear; Y <= Math.min(maxCreatedYear, currentYear); Y++) {
         let total = 0;
         let withUpdate = 0;
+        const activityYear = Y === currentYear ? currentYear : lastFullYear;
         for (const record of records || []) {
           if (!record || !record.created_date) continue;
           const created = new Date(record.created_date);
@@ -1469,7 +1470,7 @@
           const uploadYears = Array.isArray(record.article_upload_years)
             ? record.article_upload_years
             : [];
-          if (uploadYears.includes(lastFullYear)) withUpdate++;
+          if (uploadYears.includes(activityYear)) withUpdate++;
         }
         if (total === 0) continue;
         years.push(Y);
@@ -1478,7 +1479,7 @@
         totals.push(total);
       }
 
-      return { years, percentages, counts, totals, lastFullYear };
+      return { years, percentages, counts, totals, lastFullYear, currentYear };
     }
 
     function getCreatedYear(record) {
@@ -2610,7 +2611,8 @@
         const submitted = years.map(y => AFRICA_SUBMITTED[y]);
         const accepted = years.map(y => {
           const idx = afGrowthData.years.indexOf(y);
-          return idx >= 0 ? afGrowthData.counts[idx] : 0;
+          if (idx >= 0) return afGrowthData.counts[idx];
+          return y === 2026 ? afGrowthData.ytd2026 : 0;
         });
         const acceptance_pct = submitted.map((s, i) => s > 0 ? Math.round(accepted[i] / s * 100) : null);
         africaRegionData = { years, submitted, accepted, acceptance_pct };
@@ -2626,7 +2628,7 @@
         'chart-africa-applications',
         'africa-accept-pct', 'africa-apps-ytd',
         africaRegionData,
-        'Africa: Applications per year', '#FA9A87'
+        'Africa: Applications per year', '#FA9A87', true
       );
     }
 
@@ -2881,6 +2883,7 @@
       if (!noFeeData.years.length) {
         renderNoDataChart('chart-no-fee-timeline', 'No APC journals over time');
       } else {
+        const periodLabels = noFeeData.years.map(year => year === 2026 ? 'Year 2026 YTD' : `Year ${year}`);
         const noFeePercentages = noFeeData.totalCounts.map((total, idx) =>
           total > 0 ? ((noFeeData.noFeeCounts[idx] / total) * 100).toFixed(1) : 0
         );
@@ -2899,6 +2902,7 @@
               const noFeePercent = cumulativeTotal > 0 ? ((cumulativeNoFee / cumulativeTotal) * 100).toFixed(1) : 0;
               const feesPercent = cumulativeTotal > 0 ? ((cumulativeFees / cumulativeTotal) * 100).toFixed(1) : 0;
               return {
+                period: periodLabels[idx],
                 annualTotal: total,
                 annualNoFee: noFeeData.annualNoFeeAdditions[idx],
                 annualFees: total - noFeeData.annualNoFeeAdditions[idx],
@@ -2910,7 +2914,7 @@
               };
             }),
             marker: { color: '#FD5A3B' },
-            hovertemplate: 'Year %{x}<br>Journals with APCs added: %{customdata.annualFees:,d}<br>Cumulative total with APCs: %{customdata.cumulativeFees:,d} (%{customdata.feesPercent}%)<extra></extra>'
+            hovertemplate: '%{customdata.period}<br>Journals with APCs added: %{customdata.annualFees:,d}<br>Cumulative total with APCs: %{customdata.cumulativeFees:,d} (%{customdata.feesPercent}%)<extra></extra>'
           }, {
             type: 'bar',
             name: 'Journals with no APCs',
@@ -2921,6 +2925,7 @@
               const cumulativeNoFee = noFeeData.noFeeCounts[idx];
               const noFeePercent = cumulativeTotal > 0 ? ((cumulativeNoFee / cumulativeTotal) * 100).toFixed(1) : 0;
               return {
+                period: periodLabels[idx],
                 annual: annual,
                 noFeePercent: noFeePercent,
                 cumulativeNoFee: cumulativeNoFee,
@@ -2928,17 +2933,18 @@
               };
             }),
             marker: { color: '#47A178' },
-            hovertemplate: 'Year %{x}<br>No APC journals added: %{customdata.annual:,d}<br>Cumulative No APC total: %{y:,d}<br>%{customdata.noFeePercent}% of %{customdata.cumulativeTotal:,d} total<extra></extra>'
+            hovertemplate: '%{customdata.period}<br>No APC journals added: %{customdata.annual:,d}<br>Cumulative No APC total: %{y:,d}<br>%{customdata.noFeePercent}% of %{customdata.cumulativeTotal:,d} total<extra></extra>'
           }, {
             type: 'scatter',
             mode: 'lines+markers',
             name: '% No APC',
             x: noFeeData.years,
             y: noFeePercentages.map(p => parseFloat(p)),
+            customdata: periodLabels,
             yaxis: 'y2',
             line: { color: '#282624', width: 2, dash: 'dot' },
             marker: { size: 5, color: '#282624' },
-            hovertemplate: 'Year %{x}<br>%{y:.1f}% of all journals in DOAJ are No APC<extra></extra>'
+            hovertemplate: '%{customdata}<br>%{y:.1f}% of all journals in DOAJ are No APC<extra></extra>'
           }],
           {
             title: 'No APC journals over time',
@@ -3057,9 +3063,11 @@
               customdata: articleMetadataData.years.map((y, i) => ({
                 count: articleMetadataData.counts[i],
                 total: articleMetadataData.totals[i],
-                lastFullYear: articleMetadataData.lastFullYear
+                activityPeriod: y === articleMetadataData.currentYear
+                  ? `${articleMetadataData.currentYear} YTD`
+                  : articleMetadataData.lastFullYear
               })),
-              hovertemplate: 'Created %{x}<br>%{y:.1f}% uploaded metadata in %{customdata.lastFullYear}<br>(%{customdata.count:,d} of %{customdata.total:,d} journals)<extra></extra>'
+              hovertemplate: 'Created %{x}<br>%{y:.1f}% uploaded metadata in %{customdata.activityPeriod}<br>(%{customdata.count:,d} of %{customdata.total:,d} journals)<extra></extra>'
             }
           ],
           {
