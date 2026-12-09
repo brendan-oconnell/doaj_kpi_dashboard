@@ -658,7 +658,7 @@
         <div class="chart-content" id="chart-latin-america-applications"></div>
       </div>
       <div class="chart-box">
-        <div class="box-header"><span class="icon-chip accent"><svg viewBox="0 0 24 24"><path d="M5 17h14"/><path d="M7 14l3-4 3 3 4-6"/></svg></span>Africa: Applications per year <span class="tooltip-icon" data-tooltip="Annual DOAJ applications submitted and accepted from African journals, with acceptance rate. Submitted: from AFRICA_APPLICATIONS_DATA secret (March 2026). Accepted: derived from the Growth in journals chart.">ⓘ</span></div>
+        <div class="box-header"><span class="icon-chip accent"><svg viewBox="0 0 24 24"><path d="M5 17h14"/><path d="M7 14l3-4 3 3 4-6"/></svg></span>Africa: Applications per year <span class="tooltip-icon" data-tooltip="Annual DOAJ applications submitted and accepted from African journals, with acceptance rate. Submitted: hardcoded from DOAJ admin search (9 December 2026). Accepted: derived from the Growth in journals chart.">ⓘ</span></div>
         <div class="chart-content" id="chart-africa-applications"></div>
       </div>
     </div>
@@ -1299,8 +1299,8 @@
       let totalJournals = 0;
       let runningTotal = 0;
       
-      // Include the current year as YTD data.
-      let maxYearForChart = Math.min(maxYear, 2026);
+      // Build historical chart data through 2025; 2026 YTD is appended separately.
+      let maxYearForChart = Math.min(maxYear, 2025);
       for (let year = minYear; year <= maxYearForChart; year++) {
         years.push(year);
         const count = yearCounts[year] || 0;
@@ -1373,8 +1373,8 @@
       const annualTotalAdditions = [];
       const annualNoFeeAdditions = [];
       
-      // Build data up to 2025 only (exclude 2026)
-      let maxYearForChart = Math.min(maxYear, 2025);
+      // Include the current year as YTD data.
+      let maxYearForChart = Math.min(maxYear, 2026);
       let cumulativeTotal = 0;
       let cumulativeNoFee = 0;
       for (let year = minYear; year <= maxYearForChart; year++) {
