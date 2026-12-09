@@ -635,7 +635,7 @@
         <div class="regional-stats" id="stats-latin-america">
           <div class="stat-item"><span class="stat-label">Current journals:</span><span class="stat-value" id="latin-america-total">–</span></div>
           <div class="stat-item"><span class="stat-label">Journals added YTD 2026:</span><span class="stat-value" id="latin-america-ytd">–</span></div>
-          <div class="stat-item"><span class="stat-label with-tooltip" data-tooltip="Percent increase in total journals listed in DOAJ, comparing the last full calendar year to the year before it.">Year Over Year increase:</span><span class="stat-value" id="latin-america-yoy">–</span></div>
+          <div class="stat-item"><span class="stat-label with-tooltip" data-tooltip="Percent increase in total journals listed in DOAJ from 2024 to 2025. 2026 is excluded because it is still in progress; the comparison uses the latest two complete calendar years.">2024-25 Year Over Year increase:</span><span class="stat-value" id="latin-america-yoy">–</span></div>
         </div>
         <div class="chart-content" id="chart-latin-america"></div>
       </div>
@@ -644,7 +644,7 @@
         <div class="regional-stats" id="stats-africa">
           <div class="stat-item"><span class="stat-label">Current journals:</span><span class="stat-value" id="africa-total">–</span></div>
           <div class="stat-item"><span class="stat-label">Journals added YTD 2026:</span><span class="stat-value" id="africa-ytd">–</span></div>
-          <div class="stat-item"><span class="stat-label with-tooltip" data-tooltip="Percent increase in total journals listed in DOAJ, comparing the last full calendar year to the year before it.">Year Over Year increase:</span><span class="stat-value" id="africa-yoy">–</span></div>
+          <div class="stat-item"><span class="stat-label with-tooltip" data-tooltip="Percent increase in total journals listed in DOAJ from 2024 to 2025. 2026 is excluded because it is still in progress; the comparison uses the latest two complete calendar years.">2024-25 Year Over Year increase:</span><span class="stat-value" id="africa-yoy">–</span></div>
         </div>
         <div class="chart-content" id="chart-africa"></div>
       </div>
@@ -676,7 +676,7 @@
   <div class="charts regional-charts">
     <div class="chart-row single">
       <div class="chart-box">
-        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>Journals created in a given year not updated in 730+ days <span class="tooltip-icon" data-tooltip="For each creation year, shows the current percentage of journals whose last_updated date is more than 730 days (2 years) ago. Journals with no last_updated date are counted as stale.">ⓘ</span></div>
+        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>Journals created in a given year not updated in 730+ days <span class="tooltip-icon" data-tooltip="Shows the percentage of journals whose last_updated date is more than 730 days ago. Only creation-year cohorts old enough to reach this threshold are included; in 2026, 2025 journals are too recent, so 2024 is the latest year shown. Journals with no last_updated date are counted as stale.">ⓘ</span></div>
         <div class="chart-content" id="chart-last-updated-timeline"></div>
       </div>
     </div>
@@ -685,7 +685,7 @@
   <div class="charts regional-charts">
     <div class="chart-row single">
       <div class="chart-box">
-        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg></span>Journals created in a given year that uploaded article metadata in the last calendar year (e.g. 2025) <span class="tooltip-icon" data-tooltip="For each creation year, shows the percentage of journals that uploaded article metadata in the most recent full calendar year. For the 2026 creation-year cohort, it instead uses 2026 year-to-date uploads.">ⓘ</span></div>
+        <div class="box-header"><span class="icon-chip"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg></span>Journals created in a given year that uploaded article metadata in the last calendar year (e.g. 2025) <span class="tooltip-icon" data-tooltip="The latest creation-year cohort in the current data is 2025. The 2026 cohort is not shown because it is not yet available in this data snapshot; when available, it will use 2026 year-to-date uploads.">ⓘ</span></div>
         <div class="chart-content" id="chart-article-metadata"></div>
       </div>
     </div>
@@ -1238,17 +1238,17 @@
     }
 
     const LATIN_AMERICA_COUNTRIES = new Set([
-      'Argentina', 'Aruba', 'Antigua and Barbuda', 'Bahamas, The', 'Barbados',
-      'Belize', 'Bolivia', 'Brazil', 'Cayman Islands', 'Chile', 'Colombia',
-      'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador',
-      'El Salvador', 'Grenada', 'Guyana', 'Guatemala', 'Haiti', 'Honduras',
-      'Jamaica', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru',
-      'Puerto Rico', 'St. Kitts and Nevis', 'St. Lucia', 'Suriname',
-      'St. Vincent and the Grenadines', 'Trinidad and Tobago',
-      'Turks and Caicos Islands', 'Uruguay', 'Venezuela',
-      'Venezuela, Bolivarian Republic of',
-      'British Virgin Islands', 'Virgin Islands (U.S.)', 'Saint Maarten (Dutch part)'
-    ]);
+  'Argentina', 'Aruba', 'Antigua and Barbuda', 'Bahamas, The', 'Barbados',
+  'Belize', 'Bolivia, Plurinational State of', 'Brazil', 'Cayman Islands',
+  'Chile', 'Colombia', 'Costa Rica', 'Cuba', 'Dominica',
+  'Dominican Republic', 'Ecuador', 'El Salvador', 'Grenada', 'Guyana',
+  'Guatemala', 'Haiti', 'Honduras', 'Jamaica', 'Mexico', 'Nicaragua',
+  'Panama', 'Paraguay', 'Peru', 'Puerto Rico', 'St. Kitts and Nevis',
+  'St. Lucia', 'Suriname', 'St. Vincent and the Grenadines',
+  'Trinidad and Tobago', 'Turks and Caicos Islands', 'Uruguay',
+  'Venezuela, Bolivarian Republic of', 'British Virgin Islands',
+  'Virgin Islands (U.S.)', 'Saint Maarten (Dutch part)'
+]);
 
     const AFRICA_COUNTRIES = new Set([
       'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi',
@@ -3025,7 +3025,10 @@
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
             font: { color: '#282624' },
-            xaxis: { tickformat: 'd' },
+            xaxis: {
+              tickformat: 'd',
+              range: [Math.min(...luData.years) - 0.5, Math.max(...luData.years) + 0.5]
+            },
             yaxis: {
               tickformat: ',d',
               separatethousands: true,
@@ -3075,7 +3078,14 @@
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
             font: { color: '#282624' },
-            xaxis: { tickformat: 'd', dtick: 1 },
+            xaxis: {
+              tickformat: 'd',
+              dtick: 1,
+              range: [
+                Math.min(...articleMetadataData.years) - 0.5,
+                Math.max(...articleMetadataData.years) + 0.5
+              ]
+            },
             yaxis: {
               tickformat: '.0f',
               ticksuffix: '%',
