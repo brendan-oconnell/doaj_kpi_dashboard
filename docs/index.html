@@ -2498,7 +2498,7 @@
       setTimeout(resizeMapPlot, 220);
     }
 
-    function renderRegionalApplicationsChart(chartId, acceptStatId, ytdStatId, regionData, title, color) {
+    function renderRegionalApplicationsChart(chartId, acceptStatId, ytdStatId, regionData, title, color, includeYtd = false) {
       const noDataMsg = 'No applications data. Add DOAJ_API_KEY to fetch this data.';
       if (!regionData || !Array.isArray(regionData.years) || !regionData.years.length) {
         Plotly.newPlot(
@@ -2528,8 +2528,8 @@
         if (el) el.textContent = regionData.submitted[ytdIdx] > 0 ? formatNumber(regionData.submitted[ytdIdx]) : '–';
       }
 
-      // Only show complete years (up to 2025) in the chart.
-      const chartYears = regionData.years.filter(y => y <= 2025);
+      // Include 2026 only for charts that have YTD data.
+      const chartYears = regionData.years.filter(y => y <= (includeYtd ? 2026 : 2025));
       const toIdx = y => regionData.years.indexOf(y);
       const submitted = chartYears.map(y => regionData.submitted[toIdx(y)]);
       const accepted  = chartYears.map(y => regionData.accepted[toIdx(y)]);
@@ -2592,7 +2592,8 @@
         const submitted = years.map(y => LATAM_SUBMITTED[y]);
         const accepted = years.map(y => {
           const idx = laGrowthData.years.indexOf(y);
-          return idx >= 0 ? laGrowthData.counts[idx] : 0;
+          if (idx >= 0) return laGrowthData.counts[idx];
+          return y === 2026 ? laGrowthData.ytd2026 : 0;
         });
         const acceptance_pct = submitted.map((s, i) => s > 0 ? Math.round(accepted[i] / s * 100) : null);
         latAmRegionData = { years, submitted, accepted, acceptance_pct };
@@ -2619,7 +2620,7 @@
         'chart-latin-america-applications',
         'latin-america-accept-pct', 'latin-america-apps-ytd',
         latAmRegionData,
-        'Latin America: Applications per year', '#47A178'
+        'Latin America: Applications per year', '#47A178', true
       );
       renderRegionalApplicationsChart(
         'chart-africa-applications',
@@ -2797,6 +2798,9 @@
       document.getElementById('latin-america-total').textContent = laData.totalJournals > 0 ? formatNumber(laData.totalJournals) : '–';
       document.getElementById('latin-america-ytd').textContent = laData.ytd2026 > 0 ? formatNumber(laData.ytd2026) : '–';
       document.getElementById('latin-america-yoy').textContent = laData.yoyIncrease !== null ? `${laData.yoyIncrease}%` : '–';
+      const laChartYears = laData.ytd2026 > 0 ? [...laData.years, 2026] : laData.years;
+      const laChartCounts = laData.ytd2026 > 0 ? [...laData.counts, laData.ytd2026] : laData.counts;
+      const laChartCumulativeCounts = laData.ytd2026 > 0 ? [...laData.cumulativeCounts, laData.totalJournals] : laData.cumulativeCounts;
       
       if (!laData.years.length) {
         renderNoDataChart('chart-latin-america', 'Latin America: Growth in journals');
@@ -2806,9 +2810,9 @@
           [{
             type: 'bar',
             name: 'Cumulative journals',
-            x: laData.years,
-            y: laData.cumulativeCounts,
-            customdata: laData.counts,
+            x: laChartYears,
+            y: laChartCumulativeCounts,
+            customdata: laChartCounts,
             marker: { color: '#47A178' },
             hovertemplate: 'Year %{x}<br>Journals added: %{customdata:,d}<br>Cumulative total: %{y:,d}<extra></extra>'
           }],
@@ -2822,7 +2826,7 @@
             yaxis: {
               tickformat: ',d',
               separatethousands: true,
-              range: [0, Math.max(...laData.cumulativeCounts, 1) * 1.15]
+              range: [0, Math.max(...laChartCumulativeCounts, 1) * 1.15]
             }
           },
           { displayModeBar: false }
@@ -2834,6 +2838,9 @@
       document.getElementById('africa-total').textContent = afData.totalJournals > 0 ? formatNumber(afData.totalJournals) : '–';
       document.getElementById('africa-ytd').textContent = afData.ytd2026 > 0 ? formatNumber(afData.ytd2026) : '–';
       document.getElementById('africa-yoy').textContent = afData.yoyIncrease !== null ? `${afData.yoyIncrease}%` : '–';
+      const afChartYears = afData.ytd2026 > 0 ? [...afData.years, 2026] : afData.years;
+      const afChartCounts = afData.ytd2026 > 0 ? [...afData.counts, afData.ytd2026] : afData.counts;
+      const afChartCumulativeCounts = afData.ytd2026 > 0 ? [...afData.cumulativeCounts, afData.totalJournals] : afData.cumulativeCounts;
       
       if (!afData.years.length) {
         renderNoDataChart('chart-africa', 'Africa: Growth in journals');
@@ -2843,9 +2850,9 @@
           [{
             type: 'bar',
             name: 'Cumulative journals',
-            x: afData.years,
-            y: afData.cumulativeCounts,
-            customdata: afData.counts,
+            x: afChartYears,
+            y: afChartCumulativeCounts,
+            customdata: afChartCounts,
             marker: { color: '#FA9A87' },
             hovertemplate: 'Year %{x}<br>Journals added: %{customdata:,d}<br>Cumulative total: %{y:,d}<extra></extra>'
           }],
@@ -2859,7 +2866,7 @@
             yaxis: {
               tickformat: ',d',
               separatethousands: true,
-              range: [0, Math.max(...afData.cumulativeCounts, 1) * 1.15]
+              range: [0, Math.max(...afChartCumulativeCounts, 1) * 1.15]
             }
           },
           { displayModeBar: false }
